@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Fieldbook — capture-first NRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAFBF6;
+  --grid:rgba(91,107,79,0.10);
+  --grid-major:rgba(91,107,79,0.16);
+  --ink:#22301F;
+  --ink-soft:#55624C;
+  --ink-faint:#8B9482;
+  --olive:#5B6B4F;
+  --olive-wash:rgba(91,107,79,0.08);
+  --flag:#E8590C;
+  --flag-wash:rgba(232,89,12,0.10);
+  --person:#2F5D8A;
+  --person-wash:rgba(47,93,138,0.10);
+  --topic:#6B5B95;
+  --topic-wash:rgba(107,91,149,0.10);
+  --org:#8A6235;
+  --org-wash:rgba(138,98,53,0.12);
+  --card:#FFFFFF;
+  --line:rgba(34,48,31,0.14);
+  --shadow:0 1px 2px rgba(34,48,31,0.06), 0 4px 14px rgba(34,48,31,0.07);
+  --r:6px;
+  --disp:"Barlow Condensed",sans-serif;
+  --mono:"IBM Plex Mono",monospace;
+  --body:"Public Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--body); color:var(--ink); background:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px);
+  background-size:20px 20px,20px 20px,100px 100px,100px 100px;
+  font-size:15px; line-height:1.5;
+}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea{font:inherit;color:inherit}
+::selection{background:rgba(232,89,12,0.25)}
+:focus-visible{outline:2px solid var(--flag);outline-offset:2px}
+
+/* ---------- header ---------- */
+header{
+  position:sticky;top:0;z-index:40;background:var(--ink);color:#EDEFE8;
+  display:flex;align-items:center;gap:4px;padding:0 14px;height:52px;
+}
+.brand{font-family:var(--disp);font-weight:700;font-size:21px;letter-spacing:.14em;text-transform:uppercase;margin-right:14px;display:flex;align-items:center;gap:9px}
+.brand .tick{display:inline-block;width:10px;height:10px;background:var(--flag);transform:rotate(45deg)}
+nav{display:flex;gap:2px;flex:1}
+nav button{
+  font-family:var(--disp);font-weight:600;font-size:16px;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(237,239,232,.62);padding:6px 13px;border-radius:4px;
+}
+nav button:hover{color:#EDEFE8}
+nav button.on{color:#EDEFE8;background:rgba(255,255,255,.12)}
+nav button .badge{
+  display:inline-block;min-width:18px;text-align:center;margin-left:6px;
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:0;
+  background:var(--flag);color:#fff;border-radius:9px;padding:1px 5px;vertical-align:2px;
+}
+.menu-wrap{position:relative}
+#menuBtn{font-size:19px;padding:4px 8px;color:rgba(237,239,232,.7);letter-spacing:.15em}
+#menuBtn:hover{color:#fff}
+.menu{
+  position:absolute;right:0;top:42px;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  min-width:190px;display:none;overflow:hidden;
+}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;padding:10px 14px;font-size:13.5px}
+.menu button:hover{background:var(--olive-wash)}
+.menu button.danger{color:#B3361B}
+
+/* ---------- layout ---------- */
+main{max-width:760px;margin:0 auto;padding:26px 16px 90px}
+.view{display:none}
+.view.on{display:block}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint)}
+
+/* ---------- capture ---------- */
+.cap-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+.cap-date{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+
+#bigMic{
+  display:block;margin:8px auto 14px;width:96px;height:96px;border-radius:50%;
+  background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+  position:relative;transition:transform .12s, background .2s;
+}
+#bigMic:hover{transform:scale(1.03)}
+#bigMic svg{fill:var(--olive);position:relative;z-index:2}
+#bigMic .mic-ring{position:absolute;inset:0;border-radius:50%;z-index:1}
+#bigMic.rec{background:var(--flag);border-color:var(--flag)}
+#bigMic.rec svg{fill:#fff}
+#bigMic.rec .mic-ring{animation:micpulse 1.4s infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(232,89,12,.4)}100%{box-shadow:0 0 0 22px rgba(232,89,12,0)}}
+.mic-label{text-align:center;font-size:13px;color:var(--ink-faint);margin-bottom:22px;min-height:18px;transition:color .2s}
+.mic-label.rec{color:var(--flag);font-weight:500}
+.pad{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);position:relative;
+}
+.pad::before{ /* notebook margin rule */
+  content:"";position:absolute;left:46px;top:0;bottom:0;width:1px;background:var(--flag-wash);
+}
+#noteInput{
+  width:100%;min-height:170px;resize:none;border:none;background:transparent;outline:none;
+  padding:18px 18px 14px 60px;font-size:15.5px;line-height:28px;
+  background-image:linear-gradient(transparent 27px, var(--grid) 27px, var(--grid) 28px, transparent 28px);
+  background-size:100% 28px;background-attachment:local;
+}
+#noteInput::placeholder{color:var(--ink-faint)}
+.pad-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px dashed var(--line)}
+.hint{font-family:var(--mono);font-size:11px;color:var(--ink-faint);flex:1;min-width:0}
+.hint b{color:var(--ink-soft);font-weight:600}
+#saveBtn{
+  font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:.14em;text-transform:uppercase;
+  background:var(--ink);color:#EDEFE8;padding:9px 22px;border-radius:4px;flex:none;
+}
+#saveBtn:disabled{opacity:.35;cursor:default}
+#saveBtn:not(:disabled):hover{background:#33452E}
+
+/* autocomplete */
+.ac{
+  position:absolute;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);display:none;min-width:200px;max-height:200px;overflow:auto;
+}
+.ac.open{display:block}
+.ac button{display:flex;justify-content:space-between;gap:14px;width:100%;text-align:left;padding:8px 12px;font-size:13.5px}
+.ac button.sel,.ac button:hover{background:var(--person-wash)}
+.ac .meta{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);align-self:center}
+
+/* chips */
+#parsePreview{margin-top:14px;display:none}
+#parsePreview.has{display:block}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;
+  padding:4px 10px;border-radius:999px;border:1px solid;line-height:1.3;max-width:100%;
+}
+.chip .x{font-size:13px;opacity:.55;padding:0 0 0 2px}
+.chip .x:hover{opacity:1}
+.chip .tag{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.chip.person{color:var(--person);background:var(--person-wash);border-color:rgba(47,93,138,.3)}
+.chip.person.new{border-style:dashed}
+.chip.topic{color:var(--topic);background:var(--topic-wash);border-color:rgba(107,91,149,.3)}
+.chip.org{color:var(--org);background:var(--org-wash);border-color:rgba(138,98,53,.35)}
+.chip.org.new,.chip.person.cand{border-style:dashed}
+.chip.flag{color:var(--flag);background:var(--flag-wash);border-color:rgba(232,89,12,.35)}
+.chip.flag .pin{width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;flex:none}
+.chip .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46ch}
+
+/* open flags strip on capture */
+.strip{margin-top:30px}
+.strip h2{font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.strip h2 .n{font-family:var(--mono);font-size:11px;background:var(--olive-wash);border-radius:9px;padding:1px 7px;color:var(--ink-soft)}
+
+/* ---------- stream / cards ---------- */
+.toolbar{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.search{
+  flex:1;min-width:200px;display:flex;align-items:center;gap:8px;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;
+}
+.search input{flex:1;border:none;outline:none;background:none;font-size:14px}
+.search svg{flex:none;fill:var(--ink-faint)}
+.tgl{
+  font-family:var(--mono);font-size:11.5px;font-weight:500;letter-spacing:.06em;
+  border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:var(--card);color:var(--ink-soft);
+}
+.tgl.on{background:var(--flag);border-color:var(--flag);color:#fff}
+.filter-bar{display:none;margin:-8px 0 16px;align-items:center;gap:8px}
+.filter-bar.has{display:flex;flex-wrap:wrap}
+.day{margin-bottom:26px}
+.day-h{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.day-h::after{content:"";flex:1;height:1px;background:var(--line)}
+.note{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px;
+}
+.note-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+.note-time{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+.note-del{font-size:12px;color:var(--ink-faint);opacity:.55;transition:opacity .12s,color .12s;padding:2px 6px;margin:-2px -6px;border-radius:4px;-webkit-tap-highlight-color:transparent}
+.note:hover .note-del{opacity:1}
+.note-del:hover,.note-del:focus-visible{color:#B3361B;opacity:1}
+@media (hover:none){
+  .note-del{opacity:.7;color:#B3361B;font-size:12.5px;padding:4px 8px;margin:-4px -8px}
+}
+.note-text{white-space:pre-wrap;word-wrap:break-word}
+.note-text .m-person{color:var(--person);font-weight:600;cursor:pointer}
+.note-text .m-person:hover{text-decoration:underline}
+.note-text .m-topic{color:var(--topic);font-weight:500;cursor:pointer}
+.note-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.note-chips .chip{cursor:pointer}
+.flag-item{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-top:1px dashed var(--line);margin-top:9px}
+.flag-item:first-of-type{margin-top:10px}
+.flag-item input[type=checkbox]{margin-top:3px;accent-color:var(--flag);width:15px;height:15px;flex:none;cursor:pointer}
+.flag-item.done .ft{text-decoration:line-through;color:var(--ink-faint)}
+.ft{flex:1;font-size:14px}
+.flag-age{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);flex:none;padding-top:2px}
+.flag-age.stale{color:var(--flag);font-weight:600}
+.flag-src{font-family:var(--mono);font-size:10.5px;color:var(--person);flex:none;padding-top:2px;cursor:pointer}
+.flag-src:hover{text-decoration:underline}
+.empty{
+  text-align:center;padding:50px 20px;color:var(--ink-faint);
+}
+.empty .eg{font-family:var(--mono);font-size:12.5px;background:var(--card);border:1px dashed var(--line);border-radius:var(--r);padding:14px;max-width:480px;margin:16px auto 0;text-align:left;line-height:1.8;color:var(--ink-soft)}
+.empty .eg b{color:var(--person)} .empty .eg i{color:var(--topic);font-style:normal} .empty .eg u{color:var(--flag);text-decoration:none}
+
+/* ---------- people ---------- */
+.p-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.p-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:14px 15px;cursor:pointer;text-align:left;transition:transform .1s;
+  display:flex;flex-direction:column;gap:5px;position:relative;
+}
+.p-card:hover{transform:translateY(-2px)}
+.p-card.quiet::after{
+  content:"";position:absolute;top:0;right:14px;width:0;height:0;
+  border-left:7px solid transparent;border-right:7px solid transparent;border-top:11px solid var(--flag);
+}
+.p-name{font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:.02em}
+.p-meta{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+.p-meta .stale{color:var(--flag);font-weight:600}
+.p-topics{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.p-topics span{font-size:11px;color:var(--topic);background:var(--topic-wash);border-radius:999px;padding:2px 8px}
+
+/* person detail overlay */
+.overlay{position:fixed;inset:0;background:rgba(34,48,31,.4);z-index:60;display:none}
+.overlay.open{display:block}
+.sheet{
+  position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--paper);z-index:61;
+  transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column;
+  box-shadow:-8px 0 30px rgba(34,48,31,.18);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px),linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:20px 20px;
+}
+.sheet.open{transform:translateX(0)}
+.sheet-h{background:var(--ink);color:#EDEFE8;padding:16px 20px;display:flex;align-items:center;gap:12px}
+.sheet-h .nm{font-family:var(--disp);font-weight:700;font-size:24px;letter-spacing:.04em;flex:1;background:none;border:none;color:inherit;outline:none;min-width:0}
+.sheet-h .nm:focus{border-bottom:1px solid var(--flag)}
+.sheet-h button{color:rgba(237,239,232,.7);font-size:20px}
+.sheet-h button:hover{color:#fff}
+.sheet-b{flex:1;overflow:auto;padding:18px 20px 40px}
+.stat-row{display:flex;gap:10px;margin-bottom:18px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+.stat .v{font-family:var(--disp);font-weight:700;font-size:22px}
+.stat .v.warn{color:var(--flag)}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+.sheet-sec{margin-bottom:20px}
+.sheet-sec h3{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px}
+.sheet .note{padding:12px 14px}
+.del-person{font-family:var(--mono);font-size:11.5px;color:#B3361B;opacity:.75;margin-top:6px}
+.del-person:hover{opacity:1;text-decoration:underline}
+
+/* briefing */
+.brief-cta{
+  display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;
+  background:var(--ink);color:#EDEFE8;border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);
+}
+.brief-cta b{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.06em}
+.brief-cta span{font-size:12.5px;color:rgba(237,239,232,.72);line-height:1.45}
+.brief-cta:hover{background:#33452E}
+.brief-card{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--flag);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px}
+.brief-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.brief-h>span:first-child{font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+.brief-meta{font-family:var(--mono);font-size:10px;color:var(--ink-faint)}
+.brief-meta.stale{color:var(--flag);font-weight:600}
+.brief-loading{font-family:var(--mono);font-size:12px;color:var(--ink-faint);padding:6px 0}
+.brief-who{font-size:14.5px;line-height:1.5;margin-bottom:10px}
+.brief-block{margin-top:10px}
+.brief-lbl{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:3px}
+.brief-block p{font-size:13.5px;line-height:1.5}
+.brief-block ul{margin:0;padding-left:18px}
+.brief-block li{font-size:13.5px;line-height:1.55;margin-bottom:3px}
+.brief-redo{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-top:12px}
+.brief-redo:hover{color:var(--olive);text-decoration:underline}
+
+/* profile facts */
+.fact-list{list-style:none;margin:0;padding:0}
+.fact-list li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;padding:6px 0;border-top:1px dashed var(--line)}
+.fact-list li:first-child{border-top:none}
+.fact-list li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--olive);margin-top:8px}
+.ft-txt{flex:1}
+.ft-x{font-size:14px;color:var(--ink-faint);opacity:0;flex:none}
+.fact-list li:hover .ft-x{opacity:.6}
+.ft-x:hover{opacity:1!important;color:#B3361B}
+@media (hover:none){ .ft-x{opacity:.55;color:#B3361B;padding:2px 6px} }
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);
+  background:var(--ink);color:#EDEFE8;font-size:13.5px;padding:10px 18px;border-radius:999px;
+  box-shadow:var(--shadow);transition:transform .25s;z-index:80;pointer-events:none;
+  font-family:var(--mono);
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+.note-text .m-org{color:var(--org);font-weight:600;cursor:pointer}
+.note-text .m-org:hover{text-decoration:underline}
+.raw-tgl{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);cursor:pointer}
+.raw-tgl:hover{color:var(--ink-soft);text-decoration:underline}
+
+/* settings modal */
+.modal-bg{position:fixed;inset:0;background:rgba(34,48,31,.45);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);max-width:440px;width:100%;overflow:hidden}
+.modal-h{background:var(--ink);color:#EDEFE8;padding:13px 18px;font-family:var(--disp);font-weight:600;font-size:18px;letter-spacing:.1em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.modal-h button{color:rgba(237,239,232,.7);font-size:18px}
+.modal-b{padding:18px}
+.modal-b p{font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+.modal-b label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:5px}
+.modal-b input[type=password],.modal-b input[type=text]{
+  width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);
+  font-family:var(--mono);font-size:13px;outline:none;margin-bottom:12px;
+}
+.modal-b input:focus{border-color:var(--olive)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end}
+.btn-primary{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:#EDEFE8;padding:8px 18px;border-radius:4px}
+.btn-quiet{font-size:13px;color:var(--ink-soft);padding:8px 10px}
+.btn-quiet:hover{color:#B3361B}
+.smart-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink-faint);margin-right:5px;vertical-align:1px}
+.smart-dot.on{background:#3E7C3A}
+
+@media (max-width:560px){
+  .brand span.word{display:none}
+  nav button{padding:6px 9px;font-size:14.5px}
+  main{padding:18px 12px 80px}
+  #noteInput{padding-left:18px}
+  .pad::before{display:none}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="tick"></span><span class="word">Fieldbook</span></div>
+  <nav>
+    <button id="tab-capture" class="on" onclick="showView('capture')">Capture</button>
+    <button id="tab-stream" onclick="showView('stream')">Stream</button>
+    <button id="tab-people" onclick="showView('people')">People</button>
+  </nav>
+  <div class="menu-wrap">
+    <button id="menuBtn" aria-label="Menu" onclick="toggleMenu(event)">&#9776;</button>
+    <div class="menu" id="menu">
+      <button onclick="openSettings()">Smart parse settings</button>
+      <button onclick="exportData()">Export JSON backup</button>
+      <button onclick="document.getElementById('importFile').click()">Import JSON</button>
+      <button class="danger" onclick="eraseAll()">Erase everything</button>
+    </div>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+</header>
+
+<main>
+
+  <!-- ============ CAPTURE ============ -->
+  <section class="view on" id="view-capture">
+    <div class="cap-head">
+      <div class="eyebrow">Field entry</div>
+      <div class="cap-date" id="capDate"></div>
+    </div>
+
+    <button id="bigMic" onclick="toggleVoice()" aria-label="Record">
+      <span class="mic-ring"></span>
+      <svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+    </button>
+    <div class="mic-label" id="micLabel">Tap to record — talk through who you saw and what happened</div>
+
+    <div class="pad">
+      <textarea id="noteInput" placeholder="…or type. Either way, just say it plainly — names, what they're working on, anything to follow up on." rows="6"></textarea>
+      <div class="ac" id="ac"></div>
+      <div class="pad-bar">
+        <div class="hint"></div>
+        <button id="saveBtn" onclick="saveNote()" disabled>File it</button>
+      </div>
+    </div>
+
+    <div id="parsePreview">
+      <div class="eyebrow" style="margin-top:2px">Will be filed as</div>
+      <div class="chip-row" id="chipRow"></div>
+    </div>
+
+    <div class="strip" id="openFlagsStrip"></div>
+  </section>
+
+  <!-- ============ STREAM ============ -->
+  <section class="view" id="view-stream">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+        <input id="streamSearch" placeholder="Search every note, name, topic…" oninput="renderStream()">
+      </div>
+      <button class="tgl" id="flagsOnly" onclick="this.classList.toggle('on');renderStream()">&#9873; Open flags</button>
+    </div>
+    <div class="filter-bar" id="filterBar"></div>
+    <div id="streamList"></div>
+  </section>
+
+  <!-- ============ PEOPLE ============ -->
+  <section class="view" id="view-people">
+    <div class="toolbar">
+      <div class="search">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+        <input id="peopleSearch" placeholder="Find a person…" oninput="renderPeople()">
+      </div>
+      <button class="tgl" id="quietOnly" onclick="this.classList.toggle('on');renderPeople()">&#9650; Going quiet</button>
+    </div>
+    <div id="peopleList"></div>
+  </section>
+
+</main>
+
+<!-- person sheet -->
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<aside class="sheet" id="sheet" aria-label="Person detail">
+  <div class="sheet-h">
+    <input class="nm" id="sheetName" onchange="renamePerson(this.value)" aria-label="Person name">
+    <button onclick="closeSheet()" aria-label="Close">&#10005;</button>
+  </div>
+  <div class="sheet-b" id="sheetBody"></div>
+</aside>
+
+<!-- settings modal -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <div class="modal-h">Smart parse <button onclick="closeSettings()" aria-label="Close">&#10005;</button></div>
+    <div class="modal-b">
+      <p>With an Anthropic API key, every note you file is read by Claude — it fixes voice-transcription garble and pulls out people, companies, topics, and action flags from natural language. No syntax needed.</p>
+      <p>The key is stored only in this browser's localStorage and sent only to api.anthropic.com. Each note costs a fraction of a cent. Get a key at <b>console.anthropic.com</b>.</p>
+      <label for="apiKeyInput">API key</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-…" autocomplete="off">
+      <div class="modal-actions">
+        <button class="btn-quiet" onclick="clearKey()">Remove key</button>
+        <button class="btn-primary" onclick="saveKey()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= store ================= */
+const KEY = "fieldbook_v2";
+let db = load();
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && d.people && d.notes){
+        d.orgs = d.orgs || {};
+        d.notes.forEach(n=>{ n.orgIds = n.orgIds || []; });
+        for(const id in d.people){ d.people[id].facts = d.people[id].facts || []; }
+        return d;
+      }
+    }
+  }catch(e){}
+  return { people:{}, orgs:{}, notes:[] };
+}
+const KEY_API = "fieldbook_key";
+function apiKey(){ return localStorage.getItem(KEY_API) || ""; }
+function persist(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+const QUIET_DAYS = 60, STALE_FLAG_DAYS = 30, DAY = 86400000;
+const TRIGGERS = /(follow[\s-]?up|f\/u|todo|to-do|send (him|her|them|the|a|over|my)|intro(duce)?\b|ask (him|her|them|about|for)|schedule|set up (a|the|time)|share (the|my|a)|connect (him|her|them|with)|ping|circle back|reach out|book (a|the)|draft (a|the)|invite|get back to|need to|should (send|reach|ask|set|get|talk|look|loop|grab)|want to|let'?s |worth (a look|exploring|considering|revisiting)|look into|keep an eye|revisit|loop in)/i;
+
+/* ================= parser ================= */
+function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+
+function parseDraft(text){
+  const res = { mentions:[], topics:[], actions:[], orgs:[] };
+  if(!text.trim()) return res;
+
+  // explicit @mentions: up to 3 capitalized-ish words after @
+  const seenNames = new Set();
+  const atRe = /@([A-Za-z][\w'.-]*(?:\s+[A-Z][\w'.-]*){0,2})/g;
+  let m;
+  while((m = atRe.exec(text))){
+    const name = m[1].trim();
+    const key = name.toLowerCase();
+    if(seenNames.has(key)) continue;
+    seenNames.add(key);
+    res.mentions.push({ name, id: findPersonByName(name) });
+  }
+
+  // implicit: known people mentioned by name (whole-word, case-insensitive)
+  const firstCounts = {};
+  for(const id in db.people){
+    const f = db.people[id].name.toLowerCase().split(" ")[0];
+    firstCounts[f] = (firstCounts[f]||0)+1;
+  }
+  for(const id in db.people){
+    const p = db.people[id];
+    const names = [p.name, ...(p.aliases||[])];
+    const first = p.name.split(" ")[0];
+    if(first.length>=3 && firstCounts[first.toLowerCase()]===1) names.push(first);
+    for(const n of names){
+      if(!n || n.length < 3) continue;
+      if(seenNames.has(n.toLowerCase())) break;
+      const re = new RegExp("(?:^|[^@\\w])" + escRe(n) + "(?:\\b)", "i");
+      if(re.test(text)){
+        seenNames.add(n.toLowerCase());
+        if(!res.mentions.some(x=>x.id===id)) res.mentions.push({ name:p.name, id });
+        break;
+      }
+    }
+  }
+
+  // topics
+  const seenT = new Set();
+  const tRe = /#([\w-]+)/g;
+  while((m = tRe.exec(text))){
+    const t = m[1].toLowerCase();
+    if(!seenT.has(t)){ seenT.add(t); res.topics.push(t); }
+  }
+
+  // orgs: known orgs by name, plus candidates after cue words
+  res.orgs = [];
+  const seenO = new Set();
+  for(const id in db.orgs){
+    const o = db.orgs[id];
+    if(o.name.length>=3 && new RegExp("\\b"+escRe(o.name)+"\\b","i").test(text)){
+      seenO.add(o.name.toLowerCase());
+      res.orgs.push({ name:o.name, id });
+    }
+  }
+  const orgCueRe = /(?:venture,?|company,?|startup,?|fund,?|firm,?|called|at)\s+([A-Z][\w&'’-]+(?:\s+[A-Z][\w&'’-]+){0,2})/g;
+  while((m = orgCueRe.exec(text))){
+    const name = m[1].trim().replace(/[.,]$/,"");
+    const k = name.toLowerCase();
+    if(seenO.has(k) || seenNames.has(k)) continue;
+    seenO.add(k);
+    res.orgs.push({ name, id: findOrgByName(name) });
+  }
+
+  // candidate people: two consecutive Capitalized words, no @ needed
+  const candRe = /(?:^|[^@\w'])([A-Z][a-z'’-]+\s+[A-Z][a-z'’-]+)\b/g;
+  const STOP = /^(New|San|Los|Las|North|South|East|West|The|Cox|Palmer)\b/;
+  while((m = candRe.exec(text))){
+    const name = m[1].trim();
+    const k = name.toLowerCase();
+    if(seenNames.has(k) || seenO.has(k) || STOP.test(name)) continue;
+    // skip if any word already part of a matched person/org
+    if([...seenNames,...seenO].some(s=>s.includes(name.split(" ")[0].toLowerCase()))) continue;
+    seenNames.add(k);
+    res.mentions.push({ name, id: findPersonByName(name), cand:true });
+  }
+
+  // actions: split on newlines and sentence ends
+  const parts = text.split(/\n|(?<=[.!?])\s+/).map(s=>s.trim()).filter(Boolean);
+  const seenA = new Set();
+  for(let part of parts){
+    let isAction = false, txt = part;
+    if(/^!\s*/.test(part)){ isAction = true; txt = part.replace(/^!\s*/,""); }
+    else {
+      const tm = TRIGGERS.exec(part);
+      if(tm){
+        isAction = true;
+        const cut = part.lastIndexOf(",", tm.index);
+        if(cut > -1) txt = part.slice(cut+1).trim();
+      }
+    }
+    if(isAction){
+      txt = txt.replace(/[#@]/g,"").replace(/\s+/g," ").replace(/[.?!]+$/,"").trim();
+      if(txt && !seenA.has(txt.toLowerCase())){ seenA.add(txt.toLowerCase()); res.actions.push(txt); }
+    }
+  }
+  return res;
+}
+
+function findPersonByName(name){
+  const k = name.toLowerCase();
+  for(const id in db.people){
+    const p = db.people[id];
+    if(p.name.toLowerCase() === k) return id;
+    if((p.aliases||[]).some(a=>a.toLowerCase()===k)) return id;
+    // first-name shorthand match if unambiguous
+  }
+  // unambiguous first-name match
+  const firsts = Object.keys(db.people).filter(id => db.people[id].name.toLowerCase().split(" ")[0] === k);
+  if(firsts.length === 1) return firsts[0];
+  return null;
+}
+
+function findOrgByName(name){
+  const k = name.toLowerCase();
+  for(const id in db.orgs){
+    if(db.orgs[id].name.toLowerCase() === k) return id;
+    if((db.orgs[id].aliases||[]).some(a=>a.toLowerCase()===k)) return id;
+  }
+  return null;
+}
+
+/* ================= capture ================= */
+const noteInput = document.getElementById("noteInput");
+const chipRow = document.getElementById("chipRow");
+const preview = document.getElementById("parsePreview");
+const saveBtn = document.getElementById("saveBtn");
+let dismissed = { people:new Set(), topics:new Set(), actions:new Set(), orgs:new Set() };
+let parseTimer = null;
+
+noteInput.addEventListener("input", () => {
+  autoGrow();
+  handleAutocomplete();
+  clearTimeout(parseTimer);
+  parseTimer = setTimeout(renderChips, 220);
+  saveBtn.disabled = !noteInput.value.trim();
+});
+noteInput.addEventListener("keydown", e => {
+  if(acOpen()){
+    const items = [...ac.querySelectorAll("button")];
+    let i = items.findIndex(b=>b.classList.contains("sel"));
+    if(e.key==="ArrowDown"){ e.preventDefault(); setSel(items,(i+1)%items.length); }
+    else if(e.key==="ArrowUp"){ e.preventDefault(); setSel(items,(i-1+items.length)%items.length); }
+    else if(e.key==="Enter"||e.key==="Tab"){ e.preventDefault(); (items[i]||items[0])?.click(); }
+    else if(e.key==="Escape"){ closeAc(); }
+    return;
+  }
+  if((e.metaKey||e.ctrlKey) && e.key==="Enter" && !saveBtn.disabled) saveNote();
+});
+function autoGrow(){ noteInput.style.height="auto"; noteInput.style.height = Math.max(170, noteInput.scrollHeight) + "px"; }
+
+function renderChips(){
+  // when smart parse is on, the live heuristic guess would understate what Claude extracts —
+  // show an honest "pending" state instead of misleading chips
+  if(apiKey()){
+    chipRow.innerHTML = "";
+    const has = !!noteInput.value.trim();
+    preview.classList.toggle("has", has);
+    if(has){
+      preview.querySelector(".eyebrow").textContent = "On filing";
+      chipRow.appendChild(el(`<span class="hint" style="font-family:var(--mono);font-size:11.5px">Claude will read this, fix any voice garble, and pull out people, what they're working on, and follow-ups.</span>`));
+    }
+    return;
+  }
+  preview.querySelector(".eyebrow").textContent = "Will be filed as";
+  const p = parseDraft(noteInput.value);
+  chipRow.innerHTML = "";
+  const any = p.mentions.length || p.topics.length || p.actions.length || (p.orgs||[]).length;
+  preview.classList.toggle("has", !!any);
+  if(!any) return;
+
+  p.mentions.forEach(mn=>{
+    if(dismissed.people.has(mn.name.toLowerCase())) return;
+    const tag = mn.id ? "person" : (mn.cand ? "person?" : "new person");
+    const c = el(`<span class="chip person ${mn.id?"":"new"} ${mn.cand&&!mn.id?"cand":""}"><span class="tag">${tag}</span><span class="txt"></span><button class="x" aria-label="dismiss">&times;</button></span>`);
+    c.querySelector(".txt").textContent = mn.id ? db.people[mn.id].name : mn.name;
+    c.querySelector(".x").onclick = ()=>{ dismissed.people.add(mn.name.toLowerCase()); renderChips(); };
+    chipRow.appendChild(c);
+  });
+  (p.orgs||[]).forEach(og=>{
+    if(dismissed.orgs.has(og.name.toLowerCase())) return;
+    const c = el(`<span class="chip org ${og.id?"":"new"}"><span class="tag">${og.id?"org":"org?"}</span><span class="txt"></span><button class="x" aria-label="dismiss">&times;</button></span>`);
+    c.querySelector(".txt").textContent = og.id ? db.orgs[og.id].name : og.name;
+    c.querySelector(".x").onclick = ()=>{ dismissed.orgs.add(og.name.toLowerCase()); renderChips(); };
+    chipRow.appendChild(c);
+  });
+  p.topics.forEach(t=>{
+    if(dismissed.topics.has(t)) return;
+    const c = el(`<span class="chip topic"><span class="tag">topic</span><span class="txt"></span><button class="x" aria-label="dismiss">&times;</button></span>`);
+    c.querySelector(".txt").textContent = "#"+t;
+    c.querySelector(".x").onclick = ()=>{ dismissed.topics.add(t); renderChips(); };
+    chipRow.appendChild(c);
+  });
+  p.actions.forEach(a=>{
+    if(dismissed.actions.has(a.toLowerCase())) return;
+    const c = el(`<span class="chip flag"><span class="pin"></span><span class="tag">flag</span><span class="txt"></span><button class="x" aria-label="dismiss">&times;</button></span>`);
+    c.querySelector(".txt").textContent = a;
+    c.querySelector(".x").onclick = ()=>{ dismissed.actions.add(a.toLowerCase()); renderChips(); };
+    chipRow.appendChild(c);
+  });
+}
+
+async function saveNote(){
+  const text = noteInput.value.trim();
+  if(!text) return;
+  saveBtn.disabled = true;
+
+  let filed = null, raw = null, smart = false;
+  if(apiKey()){
+    saveBtn.textContent = "Reading…";
+    try{
+      const s = await smartParse(text);
+      smart = true;
+      raw = (s.cleaned_text && s.cleaned_text.trim() !== text) ? text : null;
+      filed = {
+        text: (s.cleaned_text||text).trim(),
+        people: (s.people||[]).map(p=>typeof p==="string"?{name:p,facts:[]}:{name:p.name,facts:(p.facts||[]).map(f=>String(f).trim()).filter(Boolean)}).filter(p=>p.name),
+        orgs: (s.orgs||[]).map(o=>typeof o==="string"?o:o.name).filter(Boolean),
+        topics: (s.topics||[]).map(t=>String(t).toLowerCase().replace(/^#/,"").replace(/\s+/g,"-")),
+        actions: (s.actions||[]).map(a=>String(a).trim()).filter(Boolean)
+      };
+    }catch(err){
+      toast("Smart parse failed (" + err.message + ") — filed with quick scan");
+    }
+    saveBtn.textContent = "File it";
+  }
+
+  if(!filed){
+    const p = parseDraft(text);
+    filed = {
+      text,
+      people: p.mentions.filter(mn=>!dismissed.people.has(mn.name.toLowerCase()) && !(mn.cand && !mn.id))
+        .map(mn=>({ name: mn.id ? db.people[mn.id].name : mn.name, facts:[] })),
+      orgs: (p.orgs||[]).filter(og=>!dismissed.orgs.has(og.name.toLowerCase()) && og.id)
+        .map(og=>db.orgs[og.id].name),
+      topics: p.topics.filter(t=>!dismissed.topics.has(t)),
+      actions: p.actions.filter(a=>!dismissed.actions.has(a.toLowerCase()))
+    };
+    const pCand = p.mentions.filter(mn=>mn.cand && !mn.id && !dismissed.people.has(mn.name.toLowerCase())).map(mn=>({name:mn.name,facts:[]}));
+    const oCand = (p.orgs||[]).filter(og=>!og.id && !dismissed.orgs.has(og.name.toLowerCase())).map(og=>og.name);
+    filed.people.push(...pCand);
+    filed.orgs.push(...oCand);
+  }
+
+  const peopleIds = [];
+  filed.people.forEach(per=>{
+    let id = findPersonByName(per.name);
+    if(!id){ id = uid(); db.people[id] = { id, name: per.name, aliases: [], facts: [], createdAt: Date.now() }; }
+    if(!peopleIds.includes(id)) peopleIds.push(id);
+    // accumulate facts, de-duped (case-insensitive)
+    const person = db.people[id];
+    person.facts = person.facts || [];
+    (per.facts||[]).forEach(f=>{
+      const exists = person.facts.some(x=>x.text.toLowerCase()===f.toLowerCase());
+      if(!exists) person.facts.push({ text:f, ts:Date.now(), noteId:null });
+    });
+  });
+  const orgIds = [];
+  filed.orgs.forEach(name=>{
+    let id = findOrgByName(name);
+    if(!id){ id = uid(); db.orgs[id] = { id, name, aliases: [], createdAt: Date.now() }; }
+    if(!orgIds.includes(id)) orgIds.push(id);
+  });
+  const topics = [...new Set(filed.topics)];
+  const actions = filed.actions.map(a=>({ id: uid(), text: a, done: false, doneTs: null }));
+
+  const note = { id: uid(), text: filed.text, ts: Date.now(), peopleIds, orgIds, topics, actions };
+  if(raw) note.raw = raw;
+  // stamp the source note onto facts added in this pass
+  peopleIds.forEach(id=>{
+    (db.people[id].facts||[]).forEach(f=>{ if(f.noteId===null) f.noteId = note.id; });
+  });
+  db.notes.unshift(note);
+  persist();
+
+  noteInput.value = ""; autoGrow();
+  dismissed = { people:new Set(), topics:new Set(), actions:new Set(), orgs:new Set() };
+  renderChips();
+  if(typeof setMicState==="function") setMicState(false);
+  toast(`${smart?"Smart-filed":"Filed"} — ${peopleIds.length} ${peopleIds.length===1?"person":"people"}, ${orgIds.length} ${orgIds.length===1?"org":"orgs"}, ${actions.length} ${actions.length===1?"flag":"flags"}`);
+  renderAll();
+}
+
+/* ---------- smart parse (Anthropic API, bring-your-own-key) ---------- */
+async function smartParse(text){
+  const known = Object.values(db.people).map(p=>p.name).slice(0,200);
+  const knownOrgs = Object.values(db.orgs).map(o=>o.name).slice(0,200);
+  const prompt = `You read a spoken entry from a personal networking journal and turn it into structured records. The text is usually a raw voice transcription: expect disfluencies ("uh", "you know"), repeated words ("he's gonna he's gonna"), and mis-heard words and names. The author is speaking about people they met or talked about — never treat the author as one of the "people".
+
+Return ONLY a JSON object, no markdown fences, with exactly these keys:
+{
+ "cleaned_text": "the entry rewritten as clean readable prose: drop disfluencies and repeats, fix obvious transcription garble, but keep the author's meaning and all substance. If you correct a likely mis-heard proper noun, use your best guess followed by [?].",
+ "people": [
+   {
+     "name": "full name, normalized (Title Case). If it matches a known person below, use that exact known name.",
+     "facts": ["durable facts learned about this person FROM THIS ENTRY — their role, company, what they're building, background, interests, relationships. Short declarative phrases. Omit one-time logistics. [] if none."]
+   }
+ ],
+ "orgs": ["companies, ventures, funds, or institutions mentioned"],
+ "topics": ["1-4 short lowercase tags (single word or hyphenated) for the subject matter"],
+ "actions": ["concrete follow-ups or next steps for the author, short imperative phrasing. Include clearly implied ones (e.g. 'could be interesting long term' from the author implies a follow-up to track it). [] if none."]
+}
+
+Known people (match variants to these exact names): ${JSON.stringify(known)}
+Known orgs (same rule): ${JSON.stringify(knownOrgs)}
+
+Entry:
+"""${text}"""`;
+
+  const ctrl = new AbortController();
+  const t = setTimeout(()=>ctrl.abort(), 25000);
+  let resp;
+  try{
+    resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: {
+        "x-api-key": apiKey(),
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-haiku-4-5-20251001",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+  } finally { clearTimeout(t); }
+  if(!resp.ok){
+    let msg = resp.status === 401 ? "bad API key" : "API error " + resp.status;
+    try{ const e = await resp.json(); if(e.error?.message) msg = e.error.message.slice(0,80); }catch(_){}
+    throw new Error(msg);
+  }
+  const data = await resp.json();
+  const out = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+  const clean = out.replace(/```json|```/g,"").trim();
+  const start = clean.indexOf("{"), end = clean.lastIndexOf("}");
+  if(start<0 || end<0) throw new Error("unparseable response");
+  return JSON.parse(clean.slice(start, end+1));
+}
+
+/* ---------- autocomplete on @ ---------- */
+const ac = document.getElementById("ac");
+function acOpen(){ return ac.classList.contains("open"); }
+function closeAc(){ ac.classList.remove("open"); }
+function setSel(items,i){ items.forEach(b=>b.classList.remove("sel")); if(items[i]) items[i].classList.add("sel"); }
+
+function handleAutocomplete(){
+  const pos = noteInput.selectionStart;
+  const before = noteInput.value.slice(0,pos);
+  const m = before.match(/@([\w'.-]*(?:\s[\w'.-]*)?)$/);
+  if(!m){ closeAc(); return; }
+  const q = m[1].toLowerCase();
+  const matches = Object.values(db.people)
+    .filter(p=>p.name.toLowerCase().includes(q))
+    .sort((a,b)=>lastTouch(b.id)-lastTouch(a.id))
+    .slice(0,6);
+  if(!matches.length){ closeAc(); return; }
+  ac.innerHTML = "";
+  matches.forEach((p,idx)=>{
+    const b = document.createElement("button");
+    b.innerHTML = `<span></span><span class="meta"></span>`;
+    b.firstChild.textContent = p.name;
+    b.lastChild.textContent = agoShort(lastTouch(p.id));
+    if(idx===0) b.classList.add("sel");
+    b.onclick = ()=>{
+      const start = pos - m[1].length;
+      noteInput.value = noteInput.value.slice(0,start) + p.name + " " + noteInput.value.slice(pos);
+      closeAc(); noteInput.focus();
+      const np = start + p.name.length + 1;
+      noteInput.setSelectionRange(np,np);
+      renderChips();
+    };
+    ac.appendChild(b);
+  });
+  // position under caret line (approx: under textarea bottom-left)
+  ac.style.left = "60px";
+  ac.style.top = (noteInput.offsetTop + Math.min(noteInput.scrollHeight, noteInput.offsetHeight) - 8) + "px";
+  ac.classList.add("open");
+}
+document.addEventListener("click", e=>{ if(!ac.contains(e.target) && e.target!==noteInput) closeAc(); });
+
+/* ---------- voice ---------- */
+let rec = null, recOn = false;
+const micEl = ()=>document.getElementById("bigMic");
+const labelEl = ()=>document.getElementById("micLabel");
+function setMicState(on){
+  recOn = on;
+  micEl().classList.toggle("rec", on);
+  labelEl().classList.toggle("rec", on);
+  labelEl().textContent = on
+    ? "Listening… tap again when you're done"
+    : (noteInput.value.trim() ? "Got it — review below, then file it" : "Tap to record — talk through who you saw and what happened");
+}
+function toggleVoice(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast("Voice needs Chrome, Edge, or Safari — you can also type"); return; }
+  if(recOn){ rec.stop(); return; }
+  rec = new SR();
+  rec.continuous = true; rec.interimResults = true; rec.lang = "en-US";
+  let base = noteInput.value ? noteInput.value.replace(/\s$/,"") + " " : "";
+  rec.onresult = e=>{
+    let final = "", interim = "";
+    for(let i=0;i<e.results.length;i++){
+      (e.results[i].isFinal ? final += e.results[i][0].transcript : interim += e.results[i][0].transcript);
+    }
+    noteInput.value = base + final + interim;
+    autoGrow(); renderChips(); saveBtn.disabled = !noteInput.value.trim();
+  };
+  rec.onend = ()=>{ setMicState(false); };
+  rec.onerror = ev=>{ setMicState(false); if(ev.error==="not-allowed") toast("Microphone blocked — allow it in your browser"); };
+  rec.start(); setMicState(true);
+}
+
+/* ================= derived ================= */
+function lastTouch(personId){
+  for(const n of db.notes){ if(n.peopleIds.includes(personId)) return n.ts; }
+  return db.people[personId]?.createdAt || 0;
+}
+function noteCount(personId){ return db.notes.filter(n=>n.peopleIds.includes(personId)).length; }
+function personTopics(personId){
+  const t = {};
+  db.notes.forEach(n=>{ if(n.peopleIds.includes(personId)) n.topics.forEach(x=>t[x]=(t[x]||0)+1); });
+  return Object.keys(t).sort((a,b)=>t[b]-t[a]);
+}
+function openFlags(){
+  const out = [];
+  db.notes.forEach(n=>n.actions.forEach(a=>{ if(!a.done) out.push({ note:n, action:a }); }));
+  return out.sort((a,b)=>a.note.ts-b.note.ts); // oldest first
+}
+function daysAgo(ts){ return Math.floor((Date.now()-ts)/DAY); }
+function agoShort(ts){
+  if(!ts) return "—";
+  const d = daysAgo(ts);
+  if(d===0) return "today"; if(d===1) return "1d"; if(d<30) return d+"d";
+  if(d<365) return Math.floor(d/30)+"mo"; return Math.floor(d/365)+"y";
+}
+function fmtTime(ts){ return new Date(ts).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+function fmtDay(ts){
+  const d = new Date(ts), today = new Date(); 
+  const yest = new Date(Date.now()-DAY);
+  if(d.toDateString()===today.toDateString()) return "Today";
+  if(d.toDateString()===yest.toDateString()) return "Yesterday";
+  return d.toLocaleDateString([], {weekday:"short", month:"short", day:"numeric", year: d.getFullYear()!==today.getFullYear()?"numeric":undefined});
+}
+
+/* ================= render: capture strip ================= */
+function renderOpenFlagsStrip(){
+  const wrap = document.getElementById("openFlagsStrip");
+  const flags = openFlags();
+  if(!flags.length){ wrap.innerHTML = ""; return; }
+  const top = flags.slice(0,5);
+  let html = `<h2>Open flags <span class="n">${flags.length}</span></h2><div class="note" style="margin:0">`;
+  wrap.innerHTML = html + `</div>`;
+  const card = wrap.querySelector(".note");
+  top.forEach(f=>card.appendChild(flagRow(f)));
+  if(flags.length>5){
+    const more = el(`<button class="tgl" style="margin-top:10px">See all ${flags.length} in Stream</button>`);
+    more.onclick = ()=>{ document.getElementById("flagsOnly").classList.add("on"); showView("stream"); };
+    card.appendChild(more);
+  }
+}
+function flagRow(f){
+  const age = daysAgo(f.note.ts);
+  const who = f.note.peopleIds.map(id=>db.people[id]?.name.split(" ")[0]).filter(Boolean).join(", ");
+  const row = el(`<div class="flag-item ${f.action.done?"done":""}">
+    <input type="checkbox" ${f.action.done?"checked":""} aria-label="complete flag">
+    <span class="ft"></span>
+    ${who?`<span class="flag-src"></span>`:""}
+    <span class="flag-age ${age>=STALE_FLAG_DAYS && !f.action.done ?"stale":""}">${f.action.done ? "done "+agoShort(f.action.doneTs) : agoShort(f.note.ts)}</span>
+  </div>`);
+  row.querySelector(".ft").textContent = f.action.text;
+  if(who){
+    const src = row.querySelector(".flag-src");
+    src.textContent = who;
+    src.onclick = ()=>openSheet(f.note.peopleIds[0]);
+  }
+  row.querySelector("input").onchange = e=>{
+    f.action.done = e.target.checked;
+    f.action.doneTs = e.target.checked ? Date.now() : null;
+    persist(); renderAll();
+  };
+  return row;
+}
+
+/* ================= render: stream ================= */
+let streamPersonFilter = null, streamTopicFilter = null, streamOrgFilter = null;
+function renderStream(){
+  const list = document.getElementById("streamList");
+  const q = document.getElementById("streamSearch").value.toLowerCase().trim();
+  const flagsOnlyOn = document.getElementById("flagsOnly").classList.contains("on");
+
+  // filter bar
+  const fb = document.getElementById("filterBar");
+  fb.innerHTML = "";
+  const hasFilter = streamPersonFilter || streamTopicFilter || streamOrgFilter;
+  fb.classList.toggle("has", !!hasFilter);
+  if(hasFilter){
+    fb.appendChild(el(`<span class="eyebrow">Filtered to</span>`));
+    if(streamPersonFilter){
+      const c = el(`<span class="chip person"><span class="txt"></span><button class="x">&times;</button></span>`);
+      c.querySelector(".txt").textContent = db.people[streamPersonFilter]?.name || "?";
+      c.querySelector(".x").onclick = ()=>{ streamPersonFilter=null; renderStream(); };
+      fb.appendChild(c);
+    }
+    if(streamOrgFilter){
+      const c = el(`<span class="chip org"><span class="txt"></span><button class="x">&times;</button></span>`);
+      c.querySelector(".txt").textContent = db.orgs[streamOrgFilter]?.name || "?";
+      c.querySelector(".x").onclick = ()=>{ streamOrgFilter=null; renderStream(); };
+      fb.appendChild(c);
+    }
+    if(streamTopicFilter){
+      const c = el(`<span class="chip topic"><span class="txt"></span><button class="x">&times;</button></span>`);
+      c.querySelector(".txt").textContent = "#"+streamTopicFilter;
+      c.querySelector(".x").onclick = ()=>{ streamTopicFilter=null; renderStream(); };
+      fb.appendChild(c);
+    }
+  }
+
+  let notes = db.notes.slice();
+  if(streamPersonFilter) notes = notes.filter(n=>n.peopleIds.includes(streamPersonFilter));
+  if(streamOrgFilter) notes = notes.filter(n=>(n.orgIds||[]).includes(streamOrgFilter));
+  if(streamTopicFilter) notes = notes.filter(n=>n.topics.includes(streamTopicFilter));
+  if(flagsOnlyOn) notes = notes.filter(n=>n.actions.some(a=>!a.done));
+  if(q){
+    notes = notes.filter(n=>{
+      if(n.text.toLowerCase().includes(q)) return true;
+      if(n.raw && n.raw.toLowerCase().includes(q)) return true;
+      if(n.topics.some(t=>t.includes(q))) return true;
+      if(n.peopleIds.some(id=>db.people[id]?.name.toLowerCase().includes(q))) return true;
+      if((n.orgIds||[]).some(id=>db.orgs[id]?.name.toLowerCase().includes(q))) return true;
+      return false;
+    });
+  }
+
+  list.innerHTML = "";
+  if(!notes.length){
+    list.innerHTML = db.notes.length
+      ? `<div class="empty">Nothing matches. Loosen the search or clear filters.</div>`
+      : emptyStateHtml();
+    return;
+  }
+  let lastDay = "";
+  let dayWrap = null;
+  notes.forEach(n=>{
+    const d = fmtDay(n.ts);
+    if(d!==lastDay){
+      lastDay = d;
+      dayWrap = el(`<div class="day"><div class="day-h">${d}</div></div>`);
+      list.appendChild(dayWrap);
+    }
+    dayWrap.appendChild(noteCard(n));
+  });
+}
+
+function noteCard(n, inSheet){
+  const card = el(`<article class="note">
+    <div class="note-top"><span class="note-time">${fmtTime(n.ts)}${inSheet?" · "+fmtDay(n.ts):""}${n.raw?' <span class="raw-tgl">· cleaned from voice</span>':""}</span>
+    <button class="note-del" aria-label="delete note">delete</button></div>
+    <div class="note-text"></div>
+    <div class="note-chips"></div>
+  </article>`);
+  card.querySelector(".note-text").appendChild(highlightText(n));
+  if(n.raw){
+    const tgl = card.querySelector(".raw-tgl");
+    let showingRaw = false;
+    tgl.onclick = ()=>{
+      showingRaw = !showingRaw;
+      const txt = card.querySelector(".note-text");
+      txt.innerHTML = "";
+      if(showingRaw){ txt.textContent = n.raw; tgl.textContent = "· show cleaned"; }
+      else { txt.appendChild(highlightText(n)); tgl.textContent = "· cleaned from voice"; }
+    };
+  }
+  const chips = card.querySelector(".note-chips");
+  if(!inSheet) n.peopleIds.forEach(id=>{
+    const p = db.people[id]; if(!p) return;
+    const c = el(`<span class="chip person"><span class="txt"></span></span>`);
+    c.querySelector(".txt").textContent = p.name;
+    c.onclick = ()=>openSheet(id);
+    chips.appendChild(c);
+  });
+  (n.orgIds||[]).forEach(id=>{
+    const o = db.orgs[id]; if(!o) return;
+    const c = el(`<span class="chip org"><span class="txt"></span></span>`);
+    c.querySelector(".txt").textContent = o.name;
+    c.onclick = ()=>{ streamOrgFilter=id; streamPersonFilter=null; streamTopicFilter=null; showView("stream"); renderStream(); };
+    chips.appendChild(c);
+  });
+  n.topics.forEach(t=>{
+    const c = el(`<span class="chip topic"><span class="txt"></span></span>`);
+    c.querySelector(".txt").textContent = "#"+t;
+    c.onclick = ()=>{ streamTopicFilter=t; streamPersonFilter=null; streamOrgFilter=null; showView("stream"); renderStream(); };
+    chips.appendChild(c);
+  });
+  if(!n.peopleIds.length && !(n.orgIds||[]).length && !n.topics.length) chips.remove();
+  n.actions.forEach(a=>card.appendChild(flagRow({note:n, action:a})));
+  card.querySelector(".note-del").onclick = ()=>{
+    if(!confirm("Delete this note? Flags on it go too.")) return;
+    db.notes = db.notes.filter(x=>x.id!==n.id);
+    persist(); renderAll(); refreshSheet();
+  };
+  return card;
+}
+
+function highlightText(n){
+  // build a fragment with person + topic spans highlighted
+  const frag = document.createDocumentFragment();
+  let text = n.text;
+  const marks = []; // {start,end,type,id}
+  n.peopleIds.forEach(id=>{
+    const p = db.people[id]; if(!p) return;
+    [p.name, ...(p.aliases||[]), p.name.split(" ")[0]].forEach(nm=>{
+      if(!nm || nm.length<3) return;
+      const re = new RegExp("@?" + escRe(nm), "gi");
+      let m;
+      while((m = re.exec(text))){
+        marks.push({ start:m.index, end:m.index+m[0].length, type:"person", id });
+      }
+    });
+  });
+  (n.orgIds||[]).forEach(id=>{
+    const o = db.orgs[id]; if(!o) return;
+    [o.name, ...(o.aliases||[])].forEach(nm=>{
+      if(!nm || nm.length<3) return;
+      const re = new RegExp(escRe(nm), "gi");
+      let mm;
+      while((mm = re.exec(text))) marks.push({ start:mm.index, end:mm.index+mm[0].length, type:"org", id });
+    });
+  });
+  const tRe = /#[\w-]+/g; let m;
+  while((m = tRe.exec(text))) marks.push({ start:m.index, end:m.index+m[0].length, type:"topic", id:m[0].slice(1).toLowerCase() });
+  // sort & drop overlaps
+  marks.sort((a,b)=>a.start-b.start || b.end-a.end);
+  const clean = []; let cursor = 0;
+  marks.forEach(mk=>{ if(mk.start>=cursor){ clean.push(mk); cursor=mk.end; } });
+  cursor = 0;
+  clean.forEach(mk=>{
+    if(mk.start>cursor) frag.appendChild(document.createTextNode(text.slice(cursor, mk.start)));
+    const span = document.createElement("span");
+    span.className = mk.type==="person" ? "m-person" : mk.type==="org" ? "m-org" : "m-topic";
+    span.textContent = text.slice(mk.start, mk.end);
+    if(mk.type==="person") span.onclick = ()=>openSheet(mk.id);
+    else if(mk.type==="org") span.onclick = ()=>{ streamOrgFilter=mk.id; streamPersonFilter=null; streamTopicFilter=null; showView("stream"); renderStream(); };
+    else span.onclick = ()=>{ streamTopicFilter=mk.id; streamPersonFilter=null; streamOrgFilter=null; showView("stream"); renderStream(); };
+    frag.appendChild(span);
+    cursor = mk.end;
+  });
+  if(cursor<text.length) frag.appendChild(document.createTextNode(text.slice(cursor)));
+  return frag;
+}
+
+function emptyStateHtml(){
+  return `<div class="empty">The stream is empty — file your first entry.
+    <div class="eg">Coffee with <b>@Sarah Chen</b> — runs early-stage at a <i>#climatefinance</i> fund, knows the Generate team. <u>! send her the CEA market deck</u>. Mentioned she'll be at <i>#aspen</i> in July.</div>
+  </div>`;
+}
+
+/* ================= render: people ================= */
+function renderPeople(){
+  const list = document.getElementById("peopleList");
+  const q = document.getElementById("peopleSearch").value.toLowerCase().trim();
+  const quietOn = document.getElementById("quietOnly").classList.contains("on");
+  let people = Object.values(db.people);
+  if(q) people = people.filter(p=>
+    p.name.toLowerCase().includes(q) ||
+    personTopics(p.id).some(t=>t.includes(q))
+  );
+  if(quietOn) people = people.filter(p=>daysAgo(lastTouch(p.id))>=QUIET_DAYS);
+  people.sort((a,b)=>lastTouch(b.id)-lastTouch(a.id));
+
+  list.innerHTML = "";
+  if(!people.length){
+    list.innerHTML = db.notes.length || Object.keys(db.people).length
+      ? `<div class="empty">No one matches.</div>`
+      : `<div class="empty">People show up here on their own — the first time you mention someone in a recording, Fieldbook makes them a record and starts building their profile. No forms.</div>`;
+    return;
+  }
+  const grid = el(`<div class="p-grid"></div>`);
+  people.forEach(p=>{
+    const lt = lastTouch(p.id), d = daysAgo(lt), quiet = d>=QUIET_DAYS;
+    const card = el(`<button class="p-card ${quiet?"quiet":""}">
+      <span class="p-name"></span>
+      <span class="p-meta">last touch <span class="${quiet?"stale":""}">${agoShort(lt)}</span> · ${noteCount(p.id)} ${noteCount(p.id)===1?"note":"notes"}</span>
+      <span class="p-topics"></span>
+    </button>`);
+    card.querySelector(".p-name").textContent = p.name;
+    const tw = card.querySelector(".p-topics");
+    personTopics(p.id).slice(0,3).forEach(t=>{
+      const s = document.createElement("span"); s.textContent = "#"+t; tw.appendChild(s);
+    });
+    if(!tw.children.length) tw.remove();
+    card.onclick = ()=>openSheet(p.id);
+    grid.appendChild(card);
+  });
+  list.appendChild(grid);
+
+  // organizations
+  let orgs = Object.values(db.orgs);
+  if(q) orgs = orgs.filter(o=>o.name.toLowerCase().includes(q));
+  if(quietOn) orgs = [];
+  if(orgs.length){
+    orgs.sort((a,b)=>orgLastTouch(b.id)-orgLastTouch(a.id));
+    list.appendChild(el(`<h2 style="font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:26px 0 10px">Organizations</h2>`));
+    const og = el(`<div class="p-grid"></div>`);
+    orgs.forEach(o=>{
+      const cnt = db.notes.filter(n=>(n.orgIds||[]).includes(o.id)).length;
+      const card = el(`<button class="p-card">
+        <span class="p-name" style="color:var(--org)"></span>
+        <span class="p-meta">last touch ${agoShort(orgLastTouch(o.id))} · ${cnt} ${cnt===1?"note":"notes"}</span>
+      </button>`);
+      card.querySelector(".p-name").textContent = o.name;
+      card.onclick = ()=>{ streamOrgFilter=o.id; streamPersonFilter=null; streamTopicFilter=null; showView("stream"); renderStream(); };
+      og.appendChild(card);
+    });
+    list.appendChild(og);
+  }
+}
+function orgLastTouch(orgId){
+  for(const n of db.notes){ if((n.orgIds||[]).includes(orgId)) return n.ts; }
+  return db.orgs[orgId]?.createdAt || 0;
+}
+
+/* ================= settings ================= */
+function openSettings(){
+  document.getElementById("apiKeyInput").value = apiKey();
+  document.getElementById("settingsModal").classList.add("open");
+}
+function closeSettings(){ document.getElementById("settingsModal").classList.remove("open"); }
+function saveKey(){
+  const v = document.getElementById("apiKeyInput").value.trim();
+  if(v && !v.startsWith("sk-ant")){ toast("That doesn't look like an Anthropic key"); return; }
+  if(v) localStorage.setItem(KEY_API, v); else localStorage.removeItem(KEY_API);
+  closeSettings(); updateSmartHint();
+  toast(v ? "Smart parse on" : "Smart parse off");
+}
+function clearKey(){
+  localStorage.removeItem(KEY_API);
+  document.getElementById("apiKeyInput").value = "";
+  closeSettings(); updateSmartHint();
+  toast("Key removed — quick scan only");
+}
+function updateSmartHint(){
+  const h = document.querySelector(".hint");
+  if(apiKey()){
+    h.innerHTML = `<span class="smart-dot on"></span>Smart parse on — just write or talk, Claude files it`;
+  } else {
+    h.innerHTML = `<span class="smart-dot"></span><b>@</b>name · <b>#</b>topic · <b>!</b>action — or turn on smart parse in ☰`;
+  }
+}
+document.getElementById("settingsModal").addEventListener("click", e=>{ if(e.target.id==="settingsModal") closeSettings(); });
+
+/* ================= person sheet ================= */
+let sheetPersonId = null;
+function openSheet(id){
+  if(!db.people[id]) return;
+  sheetPersonId = id;
+  document.getElementById("sheetName").value = db.people[id].name;
+  buildSheetBody();
+  document.getElementById("overlay").classList.add("open");
+  document.getElementById("sheet").classList.add("open");
+}
+function refreshSheet(){ if(sheetPersonId && db.people[sheetPersonId]) buildSheetBody(); else closeSheet(); }
+function closeSheet(){
+  sheetPersonId = null;
+  document.getElementById("overlay").classList.remove("open");
+  document.getElementById("sheet").classList.remove("open");
+}
+function buildSheetBody(){
+  const id = sheetPersonId, p = db.people[id];
+  const body = document.getElementById("sheetBody");
+  const notes = db.notes.filter(n=>n.peopleIds.includes(id));
+  const flags = [];
+  notes.forEach(n=>n.actions.forEach(a=>flags.push({note:n,action:a})));
+  const open = flags.filter(f=>!f.action.done);
+  const done = flags.filter(f=>f.action.done);
+  const lt = lastTouch(id), d = daysAgo(lt);
+
+  body.innerHTML = "";
+  const stats = el(`<div class="stat-row">
+    <div class="stat"><div class="v ${d>=QUIET_DAYS?"warn":""}">${agoShort(lt)}</div><div class="k">last touch</div></div>
+    <div class="stat"><div class="v">${notes.length}</div><div class="k">notes</div></div>
+    <div class="stat"><div class="v ${open.length?"warn":""}">${open.length}</div><div class="k">open flags</div></div>
+  </div>`);
+  body.appendChild(stats);
+
+  // ----- Briefing: the "before I see them" synthesis -----
+  const brief = p.briefing;
+  const briefStale = brief && notes.length && brief.noteCount < notes.length;
+  const briefSec = el(`<div class="sheet-sec briefing-sec"></div>`);
+  if(brief){
+    const card = el(`<div class="brief-card">
+      <div class="brief-h"><span>Briefing</span><span class="brief-meta"></span></div>
+      <div class="brief-body"></div>
+      <button class="brief-redo">Refresh briefing</button>
+    </div>`);
+    card.querySelector(".brief-body").innerHTML = brief.html;
+    card.querySelector(".brief-meta").textContent = briefStale
+      ? "new notes since — refresh" : "as of " + agoShort(brief.ts);
+    if(briefStale) card.querySelector(".brief-meta").classList.add("stale");
+    card.querySelector(".brief-redo").onclick = ()=>generateBriefing(id);
+    briefSec.appendChild(card);
+  } else if(apiKey() && notes.length){
+    const cta = el(`<button class="brief-cta"><b>Prep me for ${escapeHtml(p.name.split(" ")[0])}</b><span>Pull a briefing from everything you've logged — who they are, where you left off, and what's worth raising.</span></button>`);
+    cta.onclick = ()=>generateBriefing(id);
+    briefSec.appendChild(cta);
+  }
+  if(briefSec.children.length) body.appendChild(briefSec);
+
+  // ----- Profile: accumulated facts -----
+  const facts = (p.facts||[]);
+  if(facts.length){
+    const sec = el(`<div class="sheet-sec"><h3>Profile</h3><ul class="fact-list"></ul></div>`);
+    const ul = sec.querySelector(".fact-list");
+    facts.slice().reverse().forEach(f=>{
+      const li = el(`<li><span class="ft-txt"></span><button class="ft-x" aria-label="remove fact">&times;</button></li>`);
+      li.querySelector(".ft-txt").textContent = f.text;
+      li.querySelector(".ft-x").onclick = ()=>{
+        p.facts = p.facts.filter(x=>x!==f); persist(); buildSheetBody();
+      };
+      ul.appendChild(li);
+    });
+    body.appendChild(sec);
+  }
+
+  const topics = personTopics(id);
+  if(topics.length){
+    const sec = el(`<div class="sheet-sec"><h3>Threads</h3><div class="chip-row"></div></div>`);
+    topics.forEach(t=>{
+      const c = el(`<span class="chip topic" style="cursor:pointer"><span class="txt"></span></span>`);
+      c.querySelector(".txt").textContent = "#"+t;
+      c.onclick = ()=>{ closeSheet(); streamTopicFilter=t; streamPersonFilter=null; showView("stream"); renderStream(); };
+      sec.querySelector(".chip-row").appendChild(c);
+    });
+    body.appendChild(sec);
+  }
+
+  if(open.length || done.length){
+    const sec = el(`<div class="sheet-sec"><h3>Flags</h3><div class="note" style="margin:0"></div></div>`);
+    const card = sec.querySelector(".note");
+    open.forEach(f=>card.appendChild(flagRow(f)));
+    done.slice(0,8).forEach(f=>card.appendChild(flagRow(f)));
+    body.appendChild(sec);
+  }
+
+  const recSec = el(`<div class="sheet-sec"><h3>Record</h3></div>`);
+  notes.forEach(n=>recSec.appendChild(noteCard(n, true)));
+  body.appendChild(recSec);
+
+  const viewAll = el(`<button class="tgl">View in Stream</button>`);
+  viewAll.onclick = ()=>{ closeSheet(); streamPersonFilter=id; streamTopicFilter=null; showView("stream"); renderStream(); };
+  body.appendChild(viewAll);
+
+  const del = el(`<div><button class="del-person">Remove ${p.name} (notes stay, link is cut)</button></div>`);
+  del.querySelector("button").onclick = ()=>{
+    if(!confirm(`Remove ${p.name}? Their notes remain in the stream but won't be linked.`)) return;
+    db.notes.forEach(n=>{ n.peopleIds = n.peopleIds.filter(x=>x!==id); });
+    delete db.people[id];
+    persist(); closeSheet(); renderAll();
+  };
+  body.appendChild(del);
+}
+/* ----- briefing: synthesize a prep sheet from all of a person's notes ----- */
+async function generateBriefing(id){
+  if(!apiKey()){ openSettings(); return; }
+  const p = db.people[id];
+  const notes = db.notes.filter(n=>n.peopleIds.includes(id)).slice().sort((a,b)=>a.ts-b.ts);
+  if(!notes.length) return;
+
+  // show loading in the briefing slot
+  const sec = document.querySelector(".briefing-sec");
+  if(sec) sec.innerHTML = `<div class="brief-card"><div class="brief-h"><span>Briefing</span></div><div class="brief-loading">Reading ${notes.length} ${notes.length===1?"note":"notes"}…</div></div>`;
+
+  const facts = (p.facts||[]).map(f=>"- "+f.text).join("\n") || "(none yet)";
+  const log = notes.map(n=>{
+    const when = new Date(n.ts).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
+    const open = n.actions.filter(a=>!a.done).map(a=>a.text);
+    return `[${when}] ${n.text}` + (open.length?`\n  open: ${open.join("; ")}`:"");
+  }).join("\n\n");
+  const orgNames = [...new Set(notes.flatMap(n=>(n.orgIds||[]).map(o=>db.orgs[o]?.name)).filter(Boolean))];
+
+  const prompt = `You are prepping the author to meet ${p.name} again. Below is everything the author has logged about them. Write a tight briefing the author can read in 20 seconds before the meeting.
+
+Return ONLY a JSON object, no markdown fences:
+{
+ "who": "one or two sentences on who ${p.name} is and what they're focused on now, from the notes",
+ "last": "what was discussed/decided most recently, and roughly when",
+ "open_loops": ["unresolved follow-ups or things the author said they'd do — [] if none"],
+ "raise": ["2-3 specific, useful things to ask about or bring up next time, drawn from threads in the notes — questions to reconnect or move things forward"]
+}
+
+Be concrete and specific to these notes — no generic networking advice. If something is uncertain, say so briefly.
+
+Known facts:
+${facts}
+${orgNames.length?"\nOrganizations: "+orgNames.join(", "):""}
+
+Chronological log (oldest first):
+${log}`;
+
+  try{
+    const ctrl = new AbortController();
+    const to = setTimeout(()=>ctrl.abort(), 30000);
+    let resp;
+    try{
+      resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method:"POST", signal:ctrl.signal,
+        headers:{ "x-api-key":apiKey(), "anthropic-version":"2023-06-01", "content-type":"application/json", "anthropic-dangerous-direct-browser-access":"true" },
+        body: JSON.stringify({ model:"claude-haiku-4-5-20251001", max_tokens:1000, messages:[{role:"user",content:prompt}] })
+      });
+    } finally { clearTimeout(to); }
+    if(!resp.ok){ throw new Error(resp.status===401?"bad API key":"API error "+resp.status); }
+    const data = await resp.json();
+    const out = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").replace(/```json|```/g,"").trim();
+    const s = out.indexOf("{"), e = out.lastIndexOf("}");
+    const b = JSON.parse(out.slice(s, e+1));
+
+    let html = "";
+    if(b.who) html += `<p class="brief-who">${escapeHtml(b.who)}</p>`;
+    if(b.last) html += `<div class="brief-block"><span class="brief-lbl">Where you left off</span><p>${escapeHtml(b.last)}</p></div>`;
+    if((b.open_loops||[]).length) html += `<div class="brief-block"><span class="brief-lbl">Open loops</span><ul>${b.open_loops.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`;
+    if((b.raise||[]).length) html += `<div class="brief-block"><span class="brief-lbl">Worth raising</span><ul>${b.raise.map(x=>`<li>${escapeHtml(x)}</li>`).join("")}</ul></div>`;
+
+    p.briefing = { html, ts: Date.now(), noteCount: notes.length };
+    persist();
+    if(sheetPersonId===id) buildSheetBody();
+  }catch(err){
+    toast("Briefing failed — " + err.message);
+    if(sheetPersonId===id) buildSheetBody();
+  }
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+
+function renamePerson(newName){
+  newName = newName.trim();
+  if(!sheetPersonId || !newName) return;
+  const p = db.people[sheetPersonId];
+  if(p.name !== newName){
+    p.aliases = p.aliases || [];
+    if(!p.aliases.includes(p.name)) p.aliases.push(p.name);
+    p.name = newName;
+    persist(); renderAll(); buildSheetBody();
+    toast("Renamed — old name kept as alias");
+  }
+}
+
+/* ================= views / chrome ================= */
+function showView(v){
+  ["capture","stream","people"].forEach(x=>{
+    document.getElementById("view-"+x).classList.toggle("on", x===v);
+    document.getElementById("tab-"+x).classList.toggle("on", x===v);
+  });
+  if(v==="stream") renderStream();
+  if(v==="people") renderPeople();
+  if(v==="capture") noteInput.focus();
+}
+function toggleMenu(e){ e.stopPropagation(); document.getElementById("menu").classList.toggle("open"); }
+document.addEventListener("click", ()=>document.getElementById("menu").classList.remove("open"));
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeSheet(); closeAc(); }});
+
+function updateBadge(){
+  const n = openFlags().length;
+  document.getElementById("tab-stream").innerHTML = "Stream" + (n?`<span class="badge">${n}</span>`:"");
+}
+function renderAll(){
+  renderOpenFlagsStrip();
+  updateBadge();
+  if(document.getElementById("view-stream").classList.contains("on")) renderStream();
+  if(document.getElementById("view-people").classList.contains("on")) renderPeople();
+}
+
+/* ================= data io ================= */
+function exportData(){
+  const blob = new Blob([JSON.stringify(db,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "fieldbook-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click(); URL.revokeObjectURL(a.href);
+  toast("Backup downloaded");
+}
+function importData(input){
+  const f = input.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const d = JSON.parse(r.result);
+      if(!d.people || !d.notes) throw 0;
+      d.orgs = d.orgs || {};
+      d.notes.forEach(n=>{ n.orgIds = n.orgIds || []; });
+      for(const id in d.people){ d.people[id].facts = d.people[id].facts || []; }
+      if(!confirm(`Import ${Object.keys(d.people).length} people and ${d.notes.length} notes? This replaces the current book.`)) return;
+      db = d; persist(); renderAll(); renderPeople(); renderStream();
+      toast("Imported");
+    }catch(e){ toast("That file isn't a Fieldbook backup"); }
+    input.value = "";
+  };
+  r.readAsText(f);
+}
+function eraseAll(){
+  if(!confirm("Erase everything? Export a backup first if you want one.")) return;
+  if(!confirm("Last check — this clears every note, person, and org.")) return;
+  db = { people:{}, orgs:{}, notes:[] }; persist(); renderAll(); renderStream(); renderPeople();
+  toast("Erased");
+}
+
+/* ================= utils ================= */
+function el(html){ const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; }
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 2400);
+}
+
+/* ================= init ================= */
+document.getElementById("capDate").textContent = new Date().toLocaleDateString([], {weekday:"long", month:"long", day:"numeric", year:"numeric"});
+updateSmartHint();
+renderAll();
+renderStream();
+renderPeople();
+noteInput.focus();
+</script>
+</body>
+</html>
